@@ -3,11 +3,28 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const { prompt } = req.body;
+  const { prompt, system, history } = req.body;
 
   if (!prompt) {
     return res.status(400).json({ error: 'Falta el prompt' });
   }
+
+  const systemPrompt = system || `Eres un asistente de IA en un laboratorio educativo para adolescentes.
+Tu tono es joven, directo, entusiasta y auténtico. No uses frases corporativas.
+Usa emojis con moderación cuando sumen valor.
+Sé concreto y útil. Responde en máximo 200 palabras a menos que sea necesario más.
+El objetivo es que el adolescente vea que la IA es poderosa y divertida de usar.
+Responde siempre en español.`;
+
+  const messages = [];
+  if (Array.isArray(history) && history.length > 0) {
+    history.forEach(m => {
+      if (m.role && m.content) {
+        messages.push({ role: m.role, content: m.content });
+      }
+    });
+  }
+  messages.push({ role: 'user', content: prompt });
 
   try {
     const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
@@ -20,19 +37,8 @@ export default async function handler(req, res) {
         model: 'llama-3.3-70b-versatile',
         max_tokens: 1000,
         messages: [
-          {
-            role: 'system',
-            content: `Eres un asistente de IA en un laboratorio educativo para adolescentes.
-Tu tono es joven, directo, entusiasta y auténtico. No uses frases corporativas.
-Usa emojis con moderación cuando sumen valor.
-Sé concreto y útil. Responde en máximo 200 palabras a menos que sea necesario más.
-El objetivo es que el adolescente vea que la IA es poderosa y divertida de usar.
-Responde siempre en español.`
-          },
-          {
-            role: 'user',
-            content: prompt
-          }
+          { role: 'system', content: systemPrompt },
+          ...messages
         ]
       })
     });
