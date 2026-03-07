@@ -1,5 +1,4 @@
 export default async function handler(req, res) {
-  // Solo POST
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
@@ -11,23 +10,30 @@ export default async function handler(req, res) {
   }
 
   try {
-    const response = await fetch('https://api.anthropic.com/v1/messages', {
+    const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'x-api-key': process.env.ANTHROPIC_API_KEY,
-        'anthropic-version': '2023-06-01'
+        'Authorization': `Bearer ${process.env.GROQ_API_KEY}`
       },
       body: JSON.stringify({
-        model: 'claude-haiku-4-5-20251001',
+        model: 'llama-3.3-70b-versatile',
         max_tokens: 1000,
-        system: `Eres un asistente de IA en un laboratorio educativo para adolescentes. 
+        messages: [
+          {
+            role: 'system',
+            content: `Eres un asistente de IA en un laboratorio educativo para adolescentes.
 Tu tono es joven, directo, entusiasta y auténtico. No uses frases corporativas.
 Usa emojis con moderación cuando sumen valor.
 Sé concreto y útil. Responde en máximo 200 palabras a menos que sea necesario más.
 El objetivo es que el adolescente vea que la IA es poderosa y divertida de usar.
-Responde siempre en español.`,
-        messages: [{ role: 'user', content: prompt }]
+Responde siempre en español.`
+          },
+          {
+            role: 'user',
+            content: prompt
+          }
+        ]
       })
     });
 
@@ -37,7 +43,7 @@ Responde siempre en español.`,
       return res.status(response.status).json({ error: data.error?.message || 'Error de API' });
     }
 
-    const text = data.content?.[0]?.text || '';
+    const text = data.choices?.[0]?.message?.content || '';
     return res.status(200).json({ text });
 
   } catch (err) {
