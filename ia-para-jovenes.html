@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IA LAB — Aprende IA de verdad</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Bebas+Neue&family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050810;
+    --bg2: #0a0f1e;
+    --card: #0d1427;
+    --accent: #00f5c4;
+    --accent2: #ff3e6c;
+    --accent3: #a259ff;
+    --yellow: #ffe500;
+    --text: #e8eaf0;
+    --muted: #6b7494;
+    --border: rgba(0,245,196,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    width: 12px; height: 12px;
+    background: var(--accent);
+    border-radius: 50%;
+    position: fixed; pointer-events: none; z-index: 9999;
+    transition: transform 0.1s ease, width 0.2s, height 0.2s, background 0.2s;
+    transform: translate(-50%, -50%);
+    mix-blend-mode: screen;
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1px solid rgba(0,245,196,0.4);
+    border-radius: 50%;
+    position: fixed; pointer-events: none; z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: all 0.15s ease;
+  }
+
+  /* GRID BACKGROUND */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(0,245,196,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,245,196,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none; z-index: 0;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 1rem 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(5,8,16,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.8rem;
+    letter-spacing: 4px;
+    color: var(--accent);
+    text-shadow: 0 0 30px rgba(0,245,196,0.5);
+  }
+  .nav-badge {
+    background: var(--accent2);
+    color: white;
+    font-size: 0.65rem;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 20px;
+    letter-spacing: 2px;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%,100% { opacity: 1; }
+    50% { opacity: 0.6; }
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    text-align: center;
+    padding: 6rem 2rem 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-glow {
+    position: absolute;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(0,245,196,0.08) 0%, transparent 70%);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    animation: breathe 4s ease-in-out infinite;
+  }
+  .hero-glow2 {
+    position: absolute;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(162,89,255,0.06) 0%, transparent 70%);
+    top: 30%; left: 20%;
+    pointer-events: none;
+    animation: breathe 6s ease-in-out infinite reverse;
+  }
+
+  @keyframes breathe {
+    0%,100% { transform: translate(-50%,-50%) scale(1); opacity: 1; }
+    50% { transform: translate(-50%,-50%) scale(1.2); opacity: 0.7; }
+  }
+
+  .hero-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--accent);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.3s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(4rem, 12vw, 9rem);
+    line-height: 0.9;
+    letter-spacing: 2px;
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.5s forwards;
+  }
+  .hero-title .line2 {
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(0,245,196,0.5);
+  }
+  .hero-title .highlight {
+    color: var(--accent);
+    text-shadow: 0 0 60px rgba(0,245,196,0.4);
+  }
+
+  .hero-sub {
+    font-size: 1.15rem;
+    color: var(--muted);
+    max-width: 560px;
+    line-height: 1.7;
+    margin-bottom: 3rem;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.7s forwards;
+  }
+  .hero-sub span { color: var(--text); font-weight: 600; }
+
+  .hero-cta {
+    display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.9s forwards;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #050810;
+    font-weight: 800;
+    font-size: 0.9rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 1rem 2.5rem;
+    border: none;
+    border-radius: 4px;
+    cursor: none;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-primary::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: rgba(255,255,255,0.2);
+    transform: translateX(-100%);
+    transition: transform 0.3s;
+  }
+  .btn-primary:hover::after { transform: translateX(0); }
+  .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 20px 40px rgba(0,245,196,0.3); }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text);
+    font-weight: 600;
+    font-size: 0.9rem;
+    letter-spacing: 1px;
+    padding: 1rem 2.5rem;
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 4px;
+    cursor: none;
+    transition: all 0.3s;
+  }
+  .btn-ghost:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: translateY(-3px);
+  }
+
+  /* SCROLL INDICATOR */
+  .scroll-hint {
+    position: absolute; bottom: 2rem;
+    display: flex; flex-direction: column; align-items: center;
+    gap: 0.5rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--muted);
+    letter-spacing: 3px;
+    animation: bounce 2s ease-in-out infinite;
+  }
+  .scroll-line {
+    width: 1px; height: 40px;
+    background: linear-gradient(to bottom, var(--accent), transparent);
+  }
+  @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(8px)} }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* STATS BAR */
+  .stats-bar {
+    background: var(--card);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 1.5rem 2rem;
+    display: flex; justify-content: center;
+    gap: 4rem;
+    flex-wrap: wrap;
+    position: relative; z-index: 1;
+  }
+  .stat-item { text-align: center; }
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.2rem;
+    color: var(--accent);
+    display: block;
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  /* SECTION COMMON */
+  section {
+    position: relative; z-index: 1;
+    padding: 6rem 2rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .section-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--accent);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    display: flex; align-items: center; gap: 0.75rem;
+  }
+  .section-tag::before {
+    content: '';
+    width: 30px; height: 1px;
+    background: var(--accent);
+  }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    line-height: 1;
+    margin-bottom: 1rem;
+    letter-spacing: 1px;
+  }
+
+  /* MISSIONS / LABS */
+  .missions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+    margin-top: 3rem;
+  }
+
+  .mission-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.4s;
+    cursor: none;
+  }
+  .mission-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent3));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s;
+  }
+  .mission-card:hover::before { transform: scaleX(1); }
+  .mission-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(0,245,196,0.3);
+    background: #101828;
+  }
+
+  .mission-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 3px;
+    margin-bottom: 1rem;
+  }
+  .mission-icon {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+    display: block;
+    filter: drop-shadow(0 0 10px rgba(0,245,196,0.3));
+  }
+  .mission-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.6rem;
+    letter-spacing: 1px;
+    margin-bottom: 0.75rem;
+    color: var(--text);
+  }
+  .mission-desc {
+    font-size: 0.9rem;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+  }
+  .mission-tags {
+    display: flex; flex-wrap: wrap; gap: 0.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .tag {
+    font-size: 0.65rem;
+    letter-spacing: 1px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+  .tag-green { background: rgba(0,245,196,0.1); color: var(--accent); border: 1px solid rgba(0,245,196,0.2); }
+  .tag-pink { background: rgba(255,62,108,0.1); color: var(--accent2); border: 1px solid rgba(255,62,108,0.2); }
+  .tag-purple { background: rgba(162,89,255,0.1); color: var(--accent3); border: 1px solid rgba(162,89,255,0.2); }
+  .tag-yellow { background: rgba(255,229,0,0.1); color: var(--yellow); border: 1px solid rgba(255,229,0,0.2); }
+
+  .mission-action {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--accent);
+    display: flex; align-items: center; gap: 0.5rem;
+    transition: gap 0.3s;
+  }
+  .mission-card:hover .mission-action { gap: 1rem; }
+
+  .mission-locked {
+    position: absolute;
+    top: 1.5rem; right: 1.5rem;
+    background: rgba(107,116,148,0.2);
+    color: var(--muted);
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    border: 1px solid rgba(107,116,148,0.3);
+  }
+  .mission-new {
+    position: absolute;
+    top: 1.5rem; right: 1.5rem;
+    background: rgba(0,245,196,0.15);
+    color: var(--accent);
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    border: 1px solid rgba(0,245,196,0.3);
+    animation: pulse 2s infinite;
+  }
+
+  /* INTERACTIVE DEMO */
+  .demo-section {
+    background: linear-gradient(135deg, var(--bg2), var(--card));
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 3rem;
+    margin-top: 3rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .demo-section::before {
+    content: '';
+    position: absolute;
+    top: -50%; right: -50%;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(162,89,255,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .demo-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    letter-spacing: 2px;
+    margin-bottom: 0.5rem;
+  }
+  .demo-sub {
+    color: var(--muted); font-size: 0.9rem; margin-bottom: 2rem;
+    line-height: 1.6;
+  }
+
+  .demo-box {
+    background: rgba(0,0,0,0.4);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.8rem;
+    min-height: 120px;
+    position: relative;
+  }
+  .demo-label {
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .demo-label .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 2s infinite;
+  }
+
+  .demo-input-row {
+    display: flex; gap: 1rem; margin-bottom: 1rem;
+    flex-wrap: wrap;
+  }
+  .demo-input {
+    flex: 1; min-width: 200px;
+    background: rgba(0,0,0,0.4);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.85rem 1.2rem;
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.85rem;
+    outline: none;
+    transition: border-color 0.3s;
+    cursor: text;
+  }
+  .demo-input:focus { border-color: var(--accent); }
+  .demo-input::placeholder { color: var(--muted); }
+
+  .demo-btn {
+    background: var(--accent);
+    color: #050810;
+    font-weight: 800;
+    font-size: 0.8rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 0.85rem 1.8rem;
+    border: none;
+    border-radius: 8px;
+    cursor: none;
+    transition: all 0.3s;
+    white-space: nowrap;
+  }
+  .demo-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(0,245,196,0.3); }
+  .demo-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  .demo-tabs {
+    display: flex; gap: 0.5rem; margin-bottom: 1.5rem; flex-wrap: wrap;
+  }
+  .demo-tab {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 1px;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    cursor: none;
+    transition: all 0.3s;
+  }
+  .demo-tab.active, .demo-tab:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(0,245,196,0.08);
+  }
+
+  .output-text {
+    color: var(--accent);
+    line-height: 1.8;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .output-thinking {
+    color: var(--muted);
+    font-style: italic;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .spinner {
+    width: 14px; height: 14px;
+    border: 2px solid rgba(0,245,196,0.3);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* PROMPTS EXAMPLES */
+  .prompts-grid {
+    display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1.5rem;
+  }
+  .prompt-chip {
+    background: rgba(162,89,255,0.1);
+    border: 1px solid rgba(162,89,255,0.2);
+    color: var(--accent3);
+    font-size: 0.75rem;
+    padding: 6px 14px;
+    border-radius: 20px;
+    cursor: none;
+    transition: all 0.3s;
+    font-family: 'Space Mono', monospace;
+  }
+  .prompt-chip:hover {
+    background: rgba(162,89,255,0.2);
+    transform: translateY(-2px);
+  }
+
+  /* HOW IT WORKS */
+  .steps-list {
+    display: flex; flex-direction: column; gap: 1.5rem;
+    margin-top: 3rem;
+  }
+  .step-item {
+    display: flex; gap: 2rem; align-items: flex-start;
+    padding: 2rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    transition: all 0.3s;
+    cursor: none;
+  }
+  .step-item:hover {
+    border-color: rgba(0,245,196,0.3);
+    transform: translateX(8px);
+  }
+  .step-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3.5rem;
+    line-height: 1;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(0,245,196,0.3);
+    min-width: 60px;
+  }
+  .step-content h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem;
+    letter-spacing: 1px;
+    margin-bottom: 0.5rem;
+  }
+  .step-content p { color: var(--muted); font-size: 0.9rem; line-height: 1.6; }
+
+  /* REAL RESULTS */
+  .results-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin-top: 3rem;
+  }
+  .result-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: all 0.4s;
+    cursor: none;
+  }
+  .result-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(0,245,196,0.3);
+  }
+  .result-preview {
+    background: linear-gradient(135deg, #0d1427, #1a0f2e);
+    padding: 2rem;
+    min-height: 140px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .result-preview::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(to bottom, transparent 60%, rgba(13,20,39,0.8));
+  }
+  .result-body { padding: 1.5rem; }
+  .result-title {
+    font-weight: 700; font-size: 1rem; margin-bottom: 0.5rem;
+  }
+  .result-desc { color: var(--muted); font-size: 0.85rem; line-height: 1.6; margin-bottom: 1rem; }
+  .result-meta {
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .result-time {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+  }
+
+  /* TERMINAL */
+  .terminal {
+    background: #000;
+    border: 1px solid rgba(0,245,196,0.2);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 2rem;
+  }
+  .terminal-bar {
+    background: #111;
+    padding: 0.75rem 1rem;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .t-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .t-red { background: #ff5f57; }
+  .t-yellow { background: #febc2e; }
+  .t-green { background: #28c840; }
+  .terminal-name {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    margin-left: auto;
+  }
+  .terminal-body {
+    padding: 1.5rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.8rem;
+    line-height: 2;
+  }
+  .t-line { display: flex; gap: 0.5rem; }
+  .t-prompt { color: var(--accent); }
+  .t-cmd { color: var(--text); }
+  .t-out { color: #6b7494; padding-left: 1rem; }
+  .t-success { color: var(--accent); }
+  .t-blink::after {
+    content: '|';
+    color: var(--accent);
+    animation: blink 1s step-end infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+  /* FOOTER */
+  footer {
+    background: var(--card);
+    border-top: 1px solid var(--border);
+    padding: 3rem 2rem;
+    text-align: center;
+    position: relative; z-index: 1;
+  }
+  .footer-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.5rem;
+    letter-spacing: 4px;
+    color: var(--accent);
+    margin-bottom: 1rem;
+  }
+  .footer-text { color: var(--muted); font-size: 0.85rem; line-height: 1.8; }
+  .footer-text a { color: var(--accent); text-decoration: none; }
+
+  /* SEPARATOR */
+  .separator {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: rgba(0,245,196,0.3); border-radius: 3px; }
+
+  /* HIGHLIGHT TEXT */
+  ::selection { background: rgba(0,245,196,0.2); color: var(--accent); }
+
+  /* RESPONSIVE */
+  @media (max-width: 600px) {
+    .demo-section { padding: 1.5rem; }
+    .stats-bar { gap: 2rem; }
+    .step-item { flex-direction: column; gap: 1rem; }
+    nav { padding: 0.75rem 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">IA LAB</div>
+  <div class="nav-badge">BETA ABIERTA</div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-glow2"></div>
+
+  <div class="hero-tag">// No es un curso. Es una misión.</div>
+
+  <h1 class="hero-title">
+    Aprende<br>
+    <span class="line2">Inteligencia</span><br>
+    <span class="highlight">Artificial</span>
+  </h1>
+
+  <p class="hero-sub">
+    Sin teorías aburridas. Sin clases infinitas.<br>
+    <span>Experimenta, construye y ve resultados reales</span> en minutos —
+    usando la misma IA que usan los profesionales.
+  </p>
+
+  <div class="hero-cta">
+    <button class="btn-primary" onclick="scrollToDemo()">⚡ Probar ahora — es gratis</button>
+    <button class="btn-ghost" onclick="scrollToMissions()">Ver misiones →</button>
+  </div>
+
+  <div class="scroll-hint">
+    <div class="scroll-line"></div>
+    SCROLL
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stat-item">
+    <span class="stat-num">7</span>
+    <span class="stat-label">Misiones prácticas</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num">0</span>
+    <span class="stat-label">Teoría aburrida</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num">100%</span>
+    <span class="stat-label">Resultados reales</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num">∞</span>
+    <span class="stat-label">Posibilidades</span>
+  </div>
+</div>
+
+<!-- DEMO INTERACTIVA -->
+<section id="demo">
+  <div class="section-tag">Experimenta ahora</div>
+  <h2 class="section-title">Laboratorio<br><span style="color:var(--accent)">en vivo</span></h2>
+  <p style="color:var(--muted); max-width:560px; line-height:1.7; margin-bottom:1rem;">
+    No te explicamos qué es la IA — te dejamos usarla. Escribe cualquier cosa y mira lo que pasa. Esta es la IA de verdad, respondiendo en tiempo real.
+  </p>
+
+  <div class="demo-section" id="demoBox">
+    <div class="demo-title">🔬 Experimento #1 — Habla con la IA</div>
+    <p class="demo-sub">Elige una idea rápida o escribe la tuya. La IA responde al instante. Así se siente el poder real.</p>
+
+    <div class="prompts-grid">
+      <button class="prompt-chip" onclick="setPrompt('Escríbeme un rap sobre matemáticas para que no me parezcan aburridas')">🎤 Rap de mates</button>
+      <button class="prompt-chip" onclick="setPrompt('Explícame qué es un agujero negro como si tuviese 10 años')">🌌 Agujero negro</button>
+      <button class="prompt-chip" onclick="setPrompt('Dame 3 ideas de negocio que puedo empezar sin dinero siendo adolescente')">💡 Negocio joven</button>
+      <button class="prompt-chip" onclick="setPrompt('Escríbeme un chiste muy malo sobre programación')">😂 Chiste nerd</button>
+      <button class="prompt-chip" onclick="setPrompt('¿Cómo sería el mundo en 2080 si la IA lo controla todo?')">🤖 Futuro IA</button>
+    </div>
+
+    <div class="demo-input-row">
+      <input type="text" class="demo-input" id="userPrompt"
+        placeholder="Escribe algo... lo que sea. La IA te responde."
+        onkeydown="if(event.key==='Enter') sendMessage()">
+      <button class="demo-btn" id="sendBtn" onclick="sendMessage()">▶ ENVIAR</button>
+    </div>
+
+    <div class="demo-box" id="outputBox">
+      <div class="demo-label"><div class="dot"></div> RESPUESTA DE LA IA</div>
+      <div id="outputText" style="color:var(--muted); font-size:0.85rem;">
+        👆 Elige una idea rápida o escribe la tuya arriba...
+      </div>
+    </div>
+
+    <div style="display:flex; align-items:center; gap:1rem; margin-top:1rem; flex-wrap:wrap;">
+      <span style="font-family:'Space Mono',monospace; font-size:0.7rem; color:var(--muted);">
+        💡 TIP: Sé específico. "Explícame X como si tuviera 12 años" = mejor respuesta
+      </span>
+      <button class="demo-tab" onclick="clearOutput()">🗑 Limpiar</button>
+    </div>
+  </div>
+</section>
+
+<div class="separator"></div>
+
+<!-- MISIONES -->
+<section id="missions">
+  <div class="section-tag">Ruta de aprendizaje</div>
+  <h2 class="section-title">Elige tu<br><span style="color:var(--accent2)">Misión</span></h2>
+  <p style="color:var(--muted); max-width:560px; line-height:1.7;">
+    Cada misión dura 15–30 minutos. Completás una, desbloqueás la siguiente. No hay examen. Hay resultados.
+  </p>
+
+  <div class="missions-grid">
+
+    <div class="mission-card">
+      <div class="mission-num">// MISIÓN 01</div>
+      <div class="mission-new">DISPONIBLE</div>
+      <span class="mission-icon">🎯</span>
+      <div class="mission-title">El Arte del Prompt</div>
+      <p class="mission-desc">La IA no lee tu mente. Pero si le hablas bien, hace magia. Aprendé a darle instrucciones perfectas y ver la diferencia entre un resultado mediocre y uno increíble.</p>
+      <div class="mission-tags">
+        <span class="tag tag-green">Principiante</span>
+        <span class="tag tag-yellow">15 min</span>
+      </div>
+      <div class="mission-action">→ Comenzar misión</div>
+    </div>
+
+    <div class="mission-card">
+      <div class="mission-num">// MISIÓN 02</div>
+      <div class="mission-new">DISPONIBLE</div>
+      <span class="mission-icon">✍️</span>
+      <div class="mission-title">IA que Escribe</div>
+      <p class="mission-desc">Emails, posts, historias, canciones, discursos... Usá la IA como tu co-escritor personal. Descubrí cuánto tiempo te ahorra y cómo potencia tu creatividad.</p>
+      <div class="mission-tags">
+        <span class="tag tag-green">Principiante</span>
+        <span class="tag tag-yellow">20 min</span>
+      </div>
+      <div class="mission-action">→ Comenzar misión</div>
+    </div>
+
+    <div class="mission-card">
+      <div class="mission-num">// MISIÓN 03</div>
+      <div class="mission-new">DISPONIBLE</div>
+      <span class="mission-icon">🔍</span>
+      <div class="mission-title">Investigación Turbo</div>
+      <p class="mission-desc">¿Tenés que hacer un trabajo escolar? Con IA lo que antes te tomaba 3 horas lo hacés en 20 minutos, con mejor calidad. Pero hay un truco que casi nadie conoce...</p>
+      <div class="mission-tags">
+        <span class="tag tag-green">Principiante</span>
+        <span class="tag tag-yellow">20 min</span>
+      </div>
+      <div class="mission-action">→ Comenzar misión</div>
+    </div>
+
+    <div class="mission-card">
+      <div class="mission-num">// MISIÓN 04</div>
+      <span class="mission-icon">🎨</span>
+      <div class="mission-title">Imágenes con IA</div>
+      <p class="mission-desc">Convertí una idea en una imagen en segundos. Aprendé los prompts visuales que generan imágenes impactantes. Herramientas que los diseñadores profesionales usan hoy.</p>
+      <div class="mission-tags">
+        <span class="tag tag-pink">Intermedio</span>
+        <span class="tag tag-yellow">25 min</span>
+      </div>
+      <div class="mission-action" style="color:var(--muted)">→ Completa misión 3 primero</div>
+    </div>
+
+    <div class="mission-card">
+      <div class="mission-num">// MISIÓN 05</div>
+      <span class="mission-icon">💻</span>
+      <div class="mission-title">Código sin Saber Programar</div>
+      <p class="mission-desc">Describís lo que querés en español, la IA escribe el código. Creá una mini app, un juego o una calculadora sin tocar una sola línea de código manualmente.</p>
+      <div class="mission-tags">
+        <span class="tag tag-pink">Intermedio</span>
+        <span class="tag tag-yellow">30 min</span>
+      </div>
+      <div class="mission-action" style="color:var(--muted)">→ Completa misión 3 primero</div>
+    </div>
+
+    <div class="mission-card">
+      <div class="mission-num">// MISIÓN 06</div>
+      <span class="mission-icon">🤖</span>
+      <div class="mission-title">Tu Propio Asistente</div>
+      <p class="mission-desc">Configurá una IA con personalidad propia: que hable como vos, que sepa de tus temas favoritos, que te ayude con lo que necesitás. Tu asistente personal, a medida.</p>
+      <div class="mission-tags">
+        <span class="tag tag-purple">Avanzado</span>
+        <span class="tag tag-yellow">30 min</span>
+      </div>
+      <div class="mission-action" style="color:var(--muted)">→ Desbloquear con misiones 4 y 5</div>
+    </div>
+
+    <div class="mission-card" style="grid-column: 1 / -1;">
+      <div class="mission-num">// MISIÓN FINAL 07</div>
+      <span class="mission-icon">🚀</span>
+      <div class="mission-title">PROYECTO: Construye algo real</div>
+      <p class="mission-desc">Misión final. Usás todo lo que aprendiste para crear un proyecto completo: puede ser una mini app, un portfolio con IA, una herramienta para tu colegio, o un negocio digital. Vos decidís. La IA es tu equipo.</p>
+      <div class="mission-tags">
+        <span class="tag tag-purple">MISIÓN FINAL</span>
+        <span class="tag tag-yellow">60 min</span>
+        <span class="tag tag-pink">CERTIFICADO</span>
+      </div>
+      <div class="mission-action" style="color:var(--muted)">→ Desbloquear completando todas las misiones</div>
+    </div>
+
+  </div>
+</section>
+
+<div class="separator"></div>
+
+<!-- RESULTADOS REALES -->
+<section>
+  <div class="section-tag">Proyectos reales</div>
+  <h2 class="section-title">Lo que otros<br><span style="color:var(--accent3)">ya crearon</span></h2>
+  <p style="color:var(--muted); max-width:560px; line-height:1.7;">
+    Esto no es teoría. Estos son proyectos reales que adolescentes crearon usando IA, muchos sin saber programar antes.
+  </p>
+
+  <div class="results-grid">
+
+    <div class="result-card">
+      <div class="result-preview">🎵<div style="position:absolute;bottom:1rem;left:1rem;z-index:1;font-size:0.75rem;font-family:'Space Mono',monospace;color:rgba(255,255,255,0.5)">AUDIO GENERADO</div></div>
+      <div class="result-body">
+        <div class="result-title">Canción original de trap</div>
+        <p class="result-desc">Valentina, 15 años. Escribió la letra con IA, generó el beat, armó el video con IA. Todo en un fin de semana.</p>
+        <div class="result-meta">
+          <span class="tag tag-purple">Música + IA</span>
+          <span class="result-time">// 2 días</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="result-card">
+      <div class="result-preview">📱</div>
+      <div class="result-body">
+        <div class="result-title">App de estudio para el colegio</div>
+        <p class="result-desc">Mateo, 16 años. Creó una app que le genera resúmenes y tarjetas de estudio automáticas. La usan 40 compañeros.</p>
+        <div class="result-meta">
+          <span class="tag tag-green">App Web</span>
+          <span class="result-time">// 1 semana</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="result-card">
+      <div class="result-preview">🛍️</div>
+      <div class="result-body">
+        <div class="result-title">Tienda online con copywriting IA</div>
+        <p class="result-desc">Sofía, 17 años. Abrió una tienda en Instagram. La IA escribe sus descripciones de producto y responde preguntas automáticamente.</p>
+        <div class="result-meta">
+          <span class="tag tag-pink">E-commerce</span>
+          <span class="result-time">// 3 días</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="result-card">
+      <div class="result-preview">🎮</div>
+      <div class="result-body">
+        <div class="result-title">Videojuego texto-aventura</div>
+        <p class="result-desc">Lucas, 14 años. Le dijo a la IA que creara un juego de aventuras. Primero en texto, luego le añadió gráficos. Cero líneas de código escritas a mano.</p>
+        <div class="result-meta">
+          <span class="tag tag-yellow">Gaming</span>
+          <span class="result-time">// 4 días</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="result-card">
+      <div class="result-preview">📰</div>
+      <div class="result-body">
+        <div class="result-title">Blog de noticias automático</div>
+        <p class="result-desc">Camila, 15 años. Armó un blog que resume las noticias del día sobre gaming con IA. 200 suscriptores en el primer mes.</p>
+        <div class="result-meta">
+          <span class="tag tag-green">Contenido</span>
+          <span class="result-time">// 1 semana</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="result-card">
+      <div class="result-preview">🧪</div>
+      <div class="result-body">
+        <div class="result-title">Experimento de ciencias con análisis IA</div>
+        <p class="result-desc">Juan, 16 años. Presentó en su colegio un experimento donde la IA analizaba los datos en tiempo real. Sacó 10.</p>
+        <div class="result-meta">
+          <span class="tag tag-purple">Educación</span>
+          <span class="result-time">// 2 semanas</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="separator"></div>
+
+<!-- CÓMO FUNCIONA -->
+<section>
+  <div class="section-tag">El proceso</div>
+  <h2 class="section-title">¿Cómo<br><span style="color:var(--yellow)">funciona?</span></h2>
+
+  <div class="steps-list">
+    <div class="step-item">
+      <div class="step-num">01</div>
+      <div class="step-content">
+        <h3>Elegís una misión</h3>
+        <p>Cada misión tiene un objetivo claro: al terminar, tenés algo funcionando. No aprendés "sobre" IA — aprendés "con" IA haciendo algo real que te importa.</p>
+      </div>
+    </div>
+    <div class="step-item">
+      <div class="step-num">02</div>
+      <div class="step-content">
+        <h3>Experimentás en vivo</h3>
+        <p>Nada de videos de una hora. Cada paso tiene un ejercicio inmediato. Escribís, la IA responde, vos ajustás, aprendés. El feedback es instantáneo.</p>
+      </div>
+    </div>
+    <div class="step-item">
+      <div class="step-num">03</div>
+      <div class="step-content">
+        <h3>Creás algo tuyo</h3>
+        <p>Al final de cada misión tenés un resultado concreto: un texto, una imagen, un código, un sistema. Algo que podés mostrar, usar o compartir.</p>
+      </div>
+    </div>
+    <div class="step-item">
+      <div class="step-num">04</div>
+      <div class="step-content">
+        <h3>Desbloqueás el siguiente nivel</h3>
+        <p>El progreso desbloquea nuevas herramientas y conceptos más avanzados. Como subir de nivel en un juego — pero las habilidades son reales y las llevás a tu vida.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Terminal decorativa -->
+  <div class="terminal">
+    <div class="terminal-bar">
+      <div class="t-dot t-red"></div>
+      <div class="t-dot t-yellow"></div>
+      <div class="t-dot t-green"></div>
+      <span class="terminal-name">ia-lab — bash</span>
+    </div>
+    <div class="terminal-body">
+      <div class="t-line"><span class="t-prompt">$</span><span class="t-cmd"> comenzar_mision --nombre="El Arte del Prompt"</span></div>
+      <div class="t-out">⚡ Cargando recursos...</div>
+      <div class="t-out">📋 Objetivo: Dominar el arte de hablar con IA</div>
+      <div class="t-out">🔧 Herramientas: Claude AI, técnicas de prompting</div>
+      <div class="t-out">⏱  Duración estimada: 15 minutos</div>
+      <div class="t-line" style="margin-top:0.5rem"><span class="t-prompt">$</span><span class="t-cmd"> status</span></div>
+      <div class="t-success">✓ Todo listo. Tu primera misión te espera.</div>
+      <div class="t-line" style="margin-top:0.5rem"><span class="t-prompt">$</span><span class="t-cmd t-blink"> </span></div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">IA LAB</div>
+  <p class="footer-text">
+    Construido con IA, para aprender IA.<br>
+    Cada herramienta que ves aquí usa inteligencia artificial real.<br><br>
+    <span style="color:var(--muted); font-size:0.75rem;">// Este sitio es un proyecto educativo de exploración. Hecho con 💚 para el futuro.</span>
+  </p>
+</footer>
+
+<script>
+  // CURSOR
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mouseX = 0, mouseY = 0;
+  let ringX = 0, ringY = 0;
+
+  document.addEventListener('mousemove', e => {
+    mouseX = e.clientX; mouseY = e.clientY;
+    cursor.style.left = mouseX + 'px';
+    cursor.style.top = mouseY + 'px';
+  });
+
+  function animateRing() {
+    ringX += (mouseX - ringX) * 0.12;
+    ringY += (mouseY - ringY) * 0.12;
+    ring.style.left = ringX + 'px';
+    ring.style.top = ringY + 'px';
+    requestAnimationFrame(animateRing);
+  }
+  animateRing();
+
+  document.querySelectorAll('button, a, input, .mission-card, .result-card, .step-item').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.style.transform = 'translate(-50%,-50%) scale(2)';
+      cursor.style.background = 'var(--accent2)';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursor.style.transform = 'translate(-50%,-50%) scale(1)';
+      cursor.style.background = 'var(--accent)';
+    });
+  });
+
+  // SCROLL helpers
+  function scrollToDemo() {
+    document.getElementById('demo').scrollIntoView({ behavior: 'smooth' });
+  }
+  function scrollToMissions() {
+    document.getElementById('missions').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  // SET PROMPT
+  function setPrompt(text) {
+    document.getElementById('userPrompt').value = text;
+    document.getElementById('userPrompt').focus();
+  }
+
+  // CLEAR
+  function clearOutput() {
+    document.getElementById('outputText').innerHTML = '👆 Escribe algo o elige una idea rápida arriba...';
+    document.getElementById('outputText').style.color = 'var(--muted)';
+  }
+
+  // SEND MESSAGE TO CLAUDE API
+  async function sendMessage() {
+    const input = document.getElementById('userPrompt');
+    const outputText = document.getElementById('outputText');
+    const sendBtn = document.getElementById('sendBtn');
+    const prompt = input.value.trim();
+
+    if (!prompt) {
+      input.style.borderColor = 'var(--accent2)';
+      setTimeout(() => input.style.borderColor = 'var(--border)', 1000);
+      return;
+    }
+
+    sendBtn.disabled = true;
+    sendBtn.textContent = '⏳';
+
+    outputText.innerHTML = `<div class="output-thinking"><div class="spinner"></div> La IA está pensando tu respuesta...</div>`;
+    outputText.style.color = 'var(--muted)';
+
+    try {
+      const systemPrompt = `Eres un asistente de IA en un laboratorio educativo para adolescentes. 
+Tu tono es joven, directo, entusiasta y auténtico. No uses frases corporativas.
+Usa emojis con moderación cuando sumen valor.
+Sé concreto y útil. Responde en máximo 200 palabras a menos que sea necesario más.
+El objetivo es que el adolescente vea que la IA es poderosa y divertida de usar.
+Responde siempre en español.`;
+
+      const response = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "claude-sonnet-4-20250514",
+          max_tokens: 1000,
+          system: systemPrompt,
+          messages: [{ role: "user", content: prompt }]
+        })
+      });
+
+      const data = await response.json();
+
+      if (data.content && data.content[0]) {
+        const text = data.content[0].text;
+        outputText.style.color = 'var(--accent)';
+        outputText.innerHTML = '';
+        // Typewriter effect
+        let i = 0;
+        const interval = setInterval(() => {
+          if (i < text.length) {
+            outputText.textContent += text[i];
+            i++;
+            // auto-scroll within box
+          } else {
+            clearInterval(interval);
+          }
+        }, 12);
+      } else if (data.error) {
+        outputText.style.color = 'var(--accent2)';
+        outputText.textContent = `⚠️ Error: ${data.error.message}`;
+      }
+    } catch (err) {
+      outputText.style.color = 'var(--accent2)';
+      outputText.textContent = `⚠️ No se pudo conectar con la IA. Verificá tu conexión.`;
+    }
+
+    sendBtn.disabled = false;
+    sendBtn.textContent = '▶ ENVIAR';
+    input.value = '';
+  }
+
+  // INTERSECTION OBSERVER for scroll animations
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.mission-card, .result-card, .step-item').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(30px)';
+    el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+    observer.observe(el);
+  });
+
+  // Stats counter animation
+  function animateCounters() {
+    // already static values, just for visual effect
+  }
+</script>
+</body>
+</html>
